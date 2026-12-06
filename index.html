@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#161a20">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SFX Board">
+<title>SFX Board</title>
+<style>
+:root{--bg:#161a20;--panel:#1e232b;--line:#2d3440;--ink:#e9edf2;--mute:#8b95a5;--live:#ff4a3d}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.3 "Bahnschrift","Segoe UI","Helvetica Neue",Arial,sans-serif;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font-size:17px;margin:0 6px 0 0;font-weight:700}
+.grp{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px}
+.grp b{color:var(--ink);font-weight:600;min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:130px;accent-color:#e8a33d}
+button{font:inherit;color:var(--ink);background:#2a313c;border:1px solid var(--line);border-radius:7px;padding:6px 12px;cursor:pointer}
+button:hover{background:#343c49}
+button:focus-visible,.pad:focus-visible{outline:2px solid #e8a33d;outline-offset:2px}
+.seg{display:flex}.seg button{border-radius:0}.seg button:first-child{border-radius:7px 0 0 7px}.seg button:last-child{border-radius:0 7px 7px 0}
+.seg button[aria-pressed=true]{background:#e8a33d;border-color:#e8a33d;color:#1a1306;font-weight:700}
+.stop{border-color:#6b2c28}.stop:hover{background:#4a2420}
+main{flex:1;overflow:auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));grid-auto-rows:104px;gap:12px;align-content:start}
+.pad{position:relative;padding:9px 11px;border-radius:10px;background:hsl(var(--h) 26% 23%);border:1px solid hsl(var(--h) 28% 33%);cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;user-select:none;transition:transform .06s}
+.pad:active{transform:scale(.97)}
+.pad::before{content:"";position:absolute;inset:0;background:hsl(var(--h) 55% 40%/.55);transform-origin:left;transform:scaleX(var(--p,0));pointer-events:none}
+.pad>*{position:relative}
+.pad.live{border-color:var(--live);box-shadow:0 0 0 2px var(--live)}
+.pad.fading{opacity:.65}
+.top{display:flex;justify-content:space-between;align-items:center}
+.k{font-size:12px;min-width:22px;height:22px;display:grid;place-items:center;border-radius:5px;background:#0006;color:#cfd6e0}
+.tools{display:flex;gap:4px}
+.tools button{padding:1px 7px;font-size:13px;background:#0005;border-color:transparent}
+.tools button[aria-pressed=true]{background:#e8a33d;color:#1a1306}
+.nm{font-weight:700;font-size:15px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+#empty{grid-column:1/-1;grid-row:1/4;border:2px dashed var(--line);border-radius:14px;display:grid;place-items:center;text-align:center;color:var(--mute);padding:30px}
+#empty strong{display:block;font-size:20px;color:var(--ink);margin-bottom:6px}
+body.drag main{outline:3px dashed #e8a33d;outline-offset:-8px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#000c;border:1px solid var(--line);padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+footer{padding:6px 16px;color:var(--mute);font-size:12px;border-top:1px solid var(--line)}
+html,body{overscroll-behavior:none}
+body{height:100dvh}
+.pad{-webkit-touch-callout:none;-webkit-user-select:none}
+#script{display:none;flex:1;min-height:0;overflow:auto;flex-direction:column;gap:10px;padding:12px 16px}
+body.script main{display:none}
+body.script #script{display:flex}
+.sc-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--mute);font-size:13px}
+.sc-bar input{width:56px;font:inherit;padding:6px;border-radius:6px;border:1px solid var(--line);background:#0006;color:var(--ink)}
+.sc-bar button[aria-pressed=true]{background:#e8a33d;border-color:#e8a33d;color:#1a1306;font-weight:700}
+#scNow{font-size:20px;font-weight:700;line-height:1.25}
+#scNext{font-size:15px;color:#ffd58a}
+#scMsg{font-size:13px;color:var(--mute);min-height:1.3em}
+.sc-act{display:flex;gap:10px;margin-top:auto}
+.sc-act button{flex:1;padding:16px;font-size:18px}
+#scGo{flex:2;background:#2f7d4f;border-color:#2f7d4f;font-weight:700}
+#scGo.armed{background:#2fbf6b;color:#06210f;animation:pulse .7s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 0 6px #2fbf6b66}}
+#scText{display:none;flex:1;min-height:140px;resize:none;background:#0006;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;font-size:14px}
+#script.ed #scText{display:block}
+#script.ed #scNow,#script.ed #scNext,#script.ed #scMsg,#script.ed .sc-act{display:none}
+#duck.on{background:#e8a33d;border-color:#e8a33d;color:#1a1306}
+#levels{display:contents}#lvBtn{display:none}
+.hint{display:none;color:var(--mute);font-size:13px}
+.nm{font-size:17px}
+.st{font-size:13px;font-weight:700;color:var(--mute);min-height:20px}
+.pad.live .st{color:#fff;background:var(--live);padding:1px 9px;border-radius:99px}
+.pad.live .st::before{content:"● Playing"}
+.pad.fading .st::before{content:"Fading out"}
+.pad.looping:not(.live):not(.fading) .st::before{content:"⟲ Loop on"}
+.tools{display:none;gap:6px;flex-wrap:wrap}
+.tools button{padding:6px 10px;font-size:13px;background:#0006;border-color:transparent}
+.tools .rm{color:#ff9a90}
+.tools button[aria-pressed=true]{background:#e8a33d;color:#1a1306}
+body.edit .tools{display:flex}
+body.edit .pad{cursor:default;border-style:dashed}
+body.edit main{grid-auto-rows:minmax(104px,auto)}
+#edit[aria-pressed=true]{background:#e8a33d;border-color:#e8a33d;color:#1a1306;font-weight:700}
+.lv{display:flex;align-items:center;gap:6px;flex:1 1 100%;font-size:13px}
+.lv input{flex:1;min-width:0}.lv b{min-width:3em;text-align:right;font-variant-numeric:tabular-nums}
+.panic{display:contents}
+.tp{display:none}
+.pad,button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media (max-width:640px),(hover:none){
+  header{gap:8px 12px;padding:8px 12px}
+  h1{flex:1;font-size:16px}
+  #add{order:1;padding:9px 14px}
+  .seg{order:2;width:100%}.seg button{flex:1;padding:10px}
+  .grp{order:3;flex:1 1 100%;font-size:14px}
+  .grp input{flex:1;width:auto;min-width:0}
+  .grp>b{min-width:3.6em}
+  .panic{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+  .panic button{flex:1;padding:14px;font-size:16px;font-weight:700}
+  main{grid-template-columns:repeat(2,1fr);grid-auto-rows:100px;padding:12px 12px 96px}
+  .k{display:none}
+  .hint{display:block}
+  #edit{order:1;padding:9px 14px}
+  .tools button{min-height:36px;font-size:14px}
+  .dd{display:none}.tp{display:inline}
+  footer{display:none}
+  #toast{bottom:92px}
+  h1{display:none}
+  #add,#edit,#lvBtn{display:block;flex:1;padding:11px 8px;font-size:15px}
+  #add{order:1}#edit{order:2}#lvBtn{order:3}#scBtn{order:3;flex:1;padding:11px 8px;font-size:15px}
+  #script{padding-bottom:96px}
+  .seg{order:4}
+  #levels{display:none;order:5;flex:1 1 100%;flex-direction:column;gap:10px}
+  body.lvopen #levels{display:flex}
+  #levels .grp{flex:none}
+  .hint{display:block;order:0;flex:none}
+  #lvBtn[aria-pressed=true]{background:#e8a33d;border-color:#e8a33d;color:#1a1306;font-weight:700}
+  header,main{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+}
+@media (orientation:landscape) and (max-height:520px) and (hover:none){
+  body{flex-direction:row}
+  header{box-sizing:border-box;flex:none;width:calc(190px + env(safe-area-inset-left,0px));height:100%;align-content:flex-start;overflow-y:auto;gap:8px;padding:8px 8px 8px max(8px,env(safe-area-inset-left));border-bottom:0;border-right:1px solid var(--line)}
+  #add,#edit{flex:1 1 40%;padding:12px 4px;font-size:14px}
+  #scBtn{flex:1 1 100%;padding:12px 4px;font-size:14px}
+  #script{margin-right:calc(168px + env(safe-area-inset-right,0px));padding:10px}
+  #lvBtn,.hint{display:none}
+  #levels{display:flex;flex:1 1 100%;gap:6px}
+  .seg{width:100%}.seg button{padding:12px 4px;font-size:14px}
+  .grp{display:grid;grid-template-columns:1fr auto;gap:0 6px;align-items:center;font-size:13px}
+  .grp input{grid-row:2;grid-column:1/-1;width:100%;height:30px}
+  .grp>b{grid-row:1;grid-column:2;min-width:0}
+  .panic{box-sizing:border-box;left:auto;top:0;width:calc(168px + env(safe-area-inset-right,0px));flex-direction:column;padding:10px max(10px,env(safe-area-inset-right)) 10px 10px;border-top:0;border-left:1px solid var(--line)}
+  .panic button{font-size:17px}
+  main{margin-right:calc(168px + env(safe-area-inset-right,0px));padding:10px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));grid-auto-rows:96px}
+  #toast{bottom:12px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>SFX Board</h1>
+  <div class="seg" role="group" aria-label="Play mode">
+    <button id="mXf" aria-pressed="true" title="New sound fades in while the old one fades out">Crossfade</button>
+    <button id="mLy" aria-pressed="false" title="New sound plays on top of what's already playing">Layer</button>
+  </div>
+  <button id="lvBtn" aria-pressed="false">Levels</button>
+  <div id="levels">
+  <div id="hint" class="hint"></div>
+  <label class="grp">Fade <input id="xf" type="range" min="0" max="5" step="0.1" value="0.8"><b id="xfv"></b></label>
+  <label class="grp">Master <input id="vol" type="range" min="0" max="1" step="0.01" value="1"><b id="volv"></b></label>
+  <label class="grp">Under <input id="under" type="range" min="0" max="1" step="0.01" value="0.25"><b id="underv"></b></label>
+  </div>
+  <div class="panic">
+    <button id="duck" title="Down arrow">Fade under</button>
+    <button class="stop" id="fade" title="Space">Fade out all</button>
+    <button class="stop" id="cut" title="Esc">Cut all</button>
+  </div>
+  <button id="add">Add files</button>
+  <button id="edit" aria-pressed="false">Edit pads</button>
+  <button id="scBtn">Script</button>
+  <button id="sbtn">Script</button>
+  <input id="file" type="file" accept="audio/*" multiple hidden>
+</header>
+<main id="grid">
+  <div id="empty"><div><strong><span class="dd">Drop audio files anywhere</span><span class="tp">Tap "Add files" to load sounds</span></strong>They're saved in this browser and work offline.</div></div>
+</main>
+<section id="script">
+  <div class="sc-bar">
+    <button id="scListen" aria-pressed="false">Listen</button>
+    <button id="scAuto" aria-pressed="false">Auto-fire</button>
+    <label>Music up <input id="scUp" type="number" min="0" max="30" value="4"> s</label>
+    <button id="scEdit">Edit script</button>
+  </div>
+  <div id="scNow"></div>
+  <div id="scNext"></div>
+  <div id="scMsg"></div>
+  <div class="sc-act"><button id="scBack">Back</button><button id="scGo">GO</button><button id="scSkip">Skip</button></div>
+  <textarea id="scText" placeholder="Paste the script here. Lines starting with - are cues, e.g.  - STRINGER THEN NEWS MUSIC UP THEN FADE UNDER"></textarea>
+</section>
+<footer>Click or press a pad's key to play · Space fades everything out · Esc cuts instantly · Down arrow fades music under / back up · Double-click a name to rename</footer>
+<div id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const KEYS="1234567890qwertyuiopasdfghjklzxcvbnm";
+const ctx=new (window.AudioContext||window.webkitAudioContext)();
+const master=ctx.createGain();master.connect(ctx.destination);
+const editing=()=>document.body.classList.contains('edit');
+const pads=new Map(), voices=new Set();
+let xf=.8, layer=false, raf=0;
+
+/* ---------- storage ---------- */
+const db=new Promise((res,rej)=>{const r=indexedDB.open('sfxboard',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('pads',{keyPath:'id',autoIncrement:true});
+  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function store(fn,mode='readwrite'){const d=await db;return new Promise((res,rej)=>{
+  const t=d.transaction('pads',mode),q=fn(t.objectStore('pads'));
+  t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})}
+const saved=(k,v)=>{try{v===undefined?localStorage.getItem('sfx.'+k):localStorage.setItem('sfx.'+k,v)}catch{}};
+const load=k=>{try{return localStorage.getItem('sfx.'+k)}catch{return null}};
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3200)}
+
+/* ---------- audio ---------- */
+function curve(scale,up){const n=64,a=new Float32Array(n);
+  for(let i=0;i<n;i++){const x=i/(n-1)*Math.PI/2;a[i]=scale*(up?Math.sin(x):Math.cos(x))}return a}
+
+function fadeOut(v,d){
+  if(v.out)return;v.out=true;
+  const t=ctx.currentTime,g=v.g.gain,cur=g.value;d=Math.max(d,.02);
+  g.cancelScheduledValues(t);
+  try{g.setValueCurveAtTime(curve(cur,false),t,d)}catch{g.setValueAtTime(cur,t);g.linearRampToValueAtTime(0,t+d)}
+  try{v.src.stop(t+d+.03)}catch{}
+}
+
+function play(p,o={}){
+  if(ctx.state!=='running')ctx.resume();
+  const lay=o.layer??layer,t=ctx.currentTime,d=o.fade??(lay?.005:Math.max(xf,.01));
+  if(!lay)voices.forEach(v=>fadeOut(v,xf));
+  const src=ctx.createBufferSource();src.buffer=p.buf;src.loop=p.loop;
+  const g=ctx.createGain();g.gain.value=0;
+  const lv=ctx.createGain();lv.gain.value=p.vol;
+  src.connect(g).connect(lv).connect(master);
+  g.gain.setValueCurveAtTime(curve(1,true),t,d);
+  const v={src,g,lv,p,start:t,out:false,ducked:false};voices.add(v);
+  src.onended=()=>{voices.delete(v);g.disconnect();lv.disconnect()};
+  src.start(t);
+  if(!raf)raf=requestAnimationFrame(tick);
+}
+let under=.25;
+const setLevel=(v,tc)=>v.lv.gain.setTargetAtTime(v.p.vol*(v.ducked?under:1),ctx.currentTime,tc);
+function toggleDuck(){
+  const live=[...voices].filter(v=>!v.out),up=live.some(v=>v.ducked);
+  live.forEach(v=>{v.ducked=!up;setLevel(v,Math.max(xf,.1)/3)});
+}
+const fadeAll=()=>{clearCues();voices.forEach(v=>fadeOut(v,Math.max(xf,.3)))};
+const cutAll=()=>{clearCues();voices.forEach(v=>fadeOut(v,.03))};
+
+function tick(){
+  const st=new Map();
+  voices.forEach(v=>{
+    const dur=v.p.buf.duration,pos=ctx.currentTime-v.start;
+    const f=v.p.loop?(pos%dur)/dur:Math.min(pos/dur,1);
+    const s=st.get(v.p)||{f:0,live:false};
+    if(!v.out){s.live=true;s.f=f}else if(!s.live)s.f=f;
+    st.set(v.p,s)});
+  pads.forEach(p=>{const s=st.get(p);
+    p.el.classList.toggle('live',!!s&&s.live);
+    p.el.classList.toggle('fading',!!s&&!s.live);
+    p.el.style.setProperty('--p',s?s.f:0)});
+  const dk=[...voices].some(v=>v.ducked&&!v.out);
+  $('#duck').textContent=dk?'Bring up':'Fade under';$('#duck').classList.toggle('on',dk);
+  raf=voices.size?requestAnimationFrame(tick):0;
+}
+
+/* ---------- pads ---------- */
+function relabel(){let i=0;pads.forEach(p=>{p.key=KEYS[i++]||'';p.el.querySelector('.k').textContent=p.key});
+  $('#empty').style.display=pads.size?'none':''}
+
+function makePad(rec,buf){
+  const p={id:rec.id,name:rec.name,loop:!!rec.loop,vol:rec.vol??1,buf};
+  const el=document.createElement('div');el.className='pad';el.tabIndex=0;el.setAttribute('role','button');
+  el.style.setProperty('--h',(pads.size*47+200)%360);
+  el.innerHTML='<div class="top"><span class="k"></span><span class="st"></span></div><div class="nm"></div><div class="tools"><label class="lv">Level <input type="range" min="0" max="1.5" step="0.01"><b></b></label><button class="rn">Rename</button><button class="lp">Loop</button><button class="rm">Delete</button></div>';
+  const nm=el.querySelector('.nm'),lp=el.querySelector('.lp');
+  nm.textContent=p.name;lp.setAttribute('aria-pressed',p.loop);
+  const lvIn=el.querySelector('.lv input'),lvB=el.querySelector('.lv b');
+  const showLv=()=>lvB.textContent=Math.round(p.vol*100)+'%';
+  lvIn.value=p.vol;showLv();
+  lvIn.oninput=()=>{p.vol=+lvIn.value;showLv();voices.forEach(v=>{if(v.p===p)setLevel(v,.03)})};
+  lvIn.onchange=()=>persist(p);
+  el.classList.toggle('looping',p.loop);
+  el.onclick=()=>{if(!editing())play(p)};
+  el.onkeydown=e=>{if((e.key==='Enter')&&e.target===el&&!editing()){play(p)}};
+  lp.onclick=e=>{e.stopPropagation();p.loop=!p.loop;lp.setAttribute('aria-pressed',p.loop);el.classList.toggle('looping',p.loop);
+    voices.forEach(v=>{if(v.p===p)v.src.loop=p.loop});persist(p)};
+  el.querySelector('.rm').onclick=async e=>{e.stopPropagation();
+    if(!confirm(`Remove "${p.name}"?`))return;
+    voices.forEach(v=>{if(v.p===p)fadeOut(v,.03)});
+    await store(s=>s.delete(p.id));pads.delete(p.id);el.remove();relabel()};
+  const ren=e=>{e.stopPropagation();const n=prompt('Rename',p.name);
+    if(n&&n.trim()){p.name=n.trim();nm.textContent=p.name;persist(p)}};
+  nm.ondblclick=ren;el.querySelector('.rn').onclick=ren;
+  p.el=el;pads.set(p.id,p);$('#grid').appendChild(el);relabel();
+}
+const persist=p=>store(s=>{const r=s.get(p.id);r.onsuccess=()=>{if(r.result){r.result.name=p.name;r.result.loop=p.loop;r.result.vol=p.vol;s.put(r.result)}}});
+
+async function addFile(f){
+  try{
+    const buf=await ctx.decodeAudioData(await f.arrayBuffer());
+    const rec={name:f.name.replace(/\.[^.]+$/,''),blob:f,loop:false};
+    rec.id=await store(s=>s.add(rec));
+    makePad(rec,buf);
+  }catch(e){toast(`"${f.name}" isn't a playable audio file`)}
+}
+async function addFiles(list){for(const f of list)await addFile(f)}
+
+/* ---------- inputs ---------- */
+let dragN=0;
+const hasFiles=e=>e.dataTransfer&&[...e.dataTransfer.types].includes('Files');
+addEventListener('dragenter',e=>{if(hasFiles(e)){e.preventDefault();dragN++;document.body.classList.add('drag')}});
+addEventListener('dragover',e=>{if(hasFiles(e))e.preventDefault()});
+addEventListener('dragleave',e=>{if(hasFiles(e)&&--dragN<=0){dragN=0;document.body.classList.remove('drag')}});
+addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();dragN=0;document.body.classList.remove('drag');addFiles(e.dataTransfer.files)});
+
+addEventListener('keydown',e=>{
+  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key===' '){e.preventDefault();fadeAll();return}
+  if(e.key==='Escape'){cutAll();return}
+  if(e.key==='ArrowDown'){e.preventDefault();toggleDuck();return}
+  const k=e.key.toLowerCase();
+  for(const p of pads.values())if(p.key===k){e.preventDefault();if(!editing())play(p);break}
+});
+
+$('#fade').onclick=fadeAll;$('#cut').onclick=cutAll;
+$('#add').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+
+$('#edit').onclick=e=>{const on=document.body.classList.toggle('edit');
+  e.target.textContent=on?'Done':'Edit pads';e.target.setAttribute('aria-pressed',on)};
+function setMode(ly){layer=ly;
+  $('#hint').textContent=ly?'Layer: each pad plays on top of what is already playing.':'Crossfade: a new pad smoothly replaces what is playing.';$('#mLy').setAttribute('aria-pressed',ly);$('#mXf').setAttribute('aria-pressed',!ly);
+  $('#xf').disabled=ly;try{localStorage.setItem('sfx.layer',ly?1:0)}catch{}}
+$('#mXf').onclick=()=>setMode(false);$('#mLy').onclick=()=>setMode(true);
+function setXf(v){xf=+v;$('#xf').value=v;$('#xfv').textContent=xf.toFixed(1)+' s';try{localStorage.setItem('sfx.xf',v)}catch{}}
+function setVol(v){master.gain.setTargetAtTime(+v,ctx.currentTime,.02);$('#vol').value=v;$('#volv').textContent=Math.round(v*100)+'%';try{localStorage.setItem('sfx.vol',v)}catch{}}
+function setUnder(v){under=+v;$('#under').value=v;$('#underv').textContent=Math.round(under*100)+'%';
+  voices.forEach(x=>{if(x.ducked)setLevel(x,.03)});try{localStorage.setItem('sfx.under',v)}catch{}}
+$('#under').oninput=e=>setUnder(e.target.value);
+$('#duck').onclick=toggleDuck;
+setUnder(load('under')??.25);
+$('#xf').oninput=e=>setXf(e.target.value);$('#vol').oninput=e=>setVol(e.target.value);
+
+/* ---------- script follower ---------- */
+const cueT=new Set();
+function clearCues(){cueT.forEach(clearTimeout);cueT.clear()}
+const isMusic=p=>/music|bed|bgm/i.test(p.name);
+const tc=()=>Math.max(xf,.1)/3;
+function duckMusic(){voices.forEach(v=>{if(!v.out&&isMusic(v.p)){v.ducked=true;setLevel(v,tc())}})}
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
+function dice(a,b){if(a.length<2||b.length<2)return 0;const m=new Map();
+  for(let i=0;i<a.length-1;i++){const k=a.slice(i,i+2);m.set(k,(m.get(k)||0)+1)}
+  let h=0;for(let i=0;i<b.length-1;i++){const k=b.slice(i,i+2),c=m.get(k);if(c){h++;m.set(k,c-1)}}
+  return 2*h/(a.length+b.length-2)}
+function score(h,t){if(h.length<2)return 0;const n=t.length,ts=t.join(' ');let b=0;
+  for(const m of [n-1,n,n+1])if(m>0&&m<=h.length)b=Math.max(b,dice(ts,h.slice(-m).join(' ')));return b}
+let items=[],cues=[],ci=0,cur=0,consumed=0,lastN=0,lock=0,lis=false,auto=false,armed=false,rec=null;
+const anchor=i=>{for(let j=i-1;j>=0;j--)if(items[j].t==='say')return j;return -1};
+function parse(txt){
+  items=[];cues=[];
+  for(const raw of txt.split(/\r?\n/)){
+    const l=raw.trim();if(!l)continue;
+    if(/^[-–—>]\s*\S/.test(l)){cues.push(items.length);items.push({t:'cue',text:l.replace(/^[-–—>]\s*/,'')});continue}
+    const lab=/^[A-ZÑ0-9 ]{1,24}\s*:/.test(l);
+    const s=l.replace(/^[A-ZÑ0-9 ]{1,24}\s*:\s*/,'').replace(/[()"“”]/g,'');
+    const w=norm(s).split(' ').filter(Boolean);
+    if(w.length<2||(!lab&&w.length<=3&&l===l.toUpperCase()))continue;
+    items.push({t:'say',text:s,tail:w.slice(-4)});
+  }
+  ci=0;cur=0;armed=false;
+}
+function render(){
+  if(!items.length){$('#scNow').textContent='No script yet. Tap Edit script and paste it.';$('#scNext').textContent='';return}
+  const end=ci>=cues.length,nx=items.slice(cur).find(i=>i.t==='say');
+  $('#scNow').textContent=end?'End of script, no more cues.':(nx?nx.text:'');
+  const a=end?-1:anchor(cues[ci]);
+  $('#scNext').textContent=end?'':`Next cue (${ci+1}/${cues.length}): ${items[cues[ci]].text}`+(a>=0?` after “${items[a].tail.join(' ')}”`:'');
+  $('#scGo').classList.toggle('armed',armed);
+}
+function runCue(text){
+  const T=text.toLowerCase(),miss=[];
+  const find=re=>[...pads.values()].find(p=>re.test(p.name));
+  const hit=(re,label,o)=>{const p=find(re);p?play(p,o):miss.push(label)};
+  if(/music/.test(T)){const m=find(/music|bed|bgm/i);
+    if(!m)miss.push('music');
+    else if([...voices].some(v=>v.p===m&&!v.out))voices.forEach(v=>{if(v.p===m&&!v.out){v.ducked=false;setLevel(v,tc())}});
+    else{voices.forEach(v=>{if(isMusic(v.p))fadeOut(v,xf)});play(m,{layer:true,fade:Math.max(xf,.3)})}}
+  if(/string|sting/.test(T))hit(/string|sting/i,'stringer',{layer:true});
+  if(/separ|seper/.test(T))hit(/separ|seper/i,'separator',{layer:true});
+  if(/under/.test(T)){const id=setTimeout(()=>{cueT.delete(id);duckMusic()},Math.max(0,+$('#scUp').value||0)*1000);cueT.add(id)}
+  if(miss.length)toast('No pad named: '+miss.join(', '));
+}
+function advance(){if(ci>=cues.length)return;cur=cues[ci]+1;ci++;armed=false;consumed=lastN;render()}
+function go(){if(ci>=cues.length)return;runCue(items[cues[ci]].text);advance()}
+function hear(full){
+  const w=norm(full).split(' ').filter(Boolean);lastN=w.length;
+  const h=w.slice(consumed);$('#scMsg').textContent='Heard: '+h.slice(-8).join(' ');
+  if(ci>=cues.length||Date.now()<lock)return;
+  const ai=anchor(cues[ci]);
+  for(let j=cur;j<=ai;j++){const it=items[j];if(it.t!=='say')continue;
+    const s=score(h,it.tail);if(s<.6)continue;
+    if(j<ai){cur=j+1;consumed=lastN;render();return}
+    if(auto&&s>=.72){lock=Date.now()+1500;go();return}
+    if(!armed){armed=true;render();if(navigator.vibrate)navigator.vibrate(80)}
+    return}
+}
+function listen(onOff){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(onOff&&!SR){$('#scMsg').textContent='Speech listening is not supported in this browser. Use GO and Skip.';return}
+  lis=onOff;$('#scListen').setAttribute('aria-pressed',lis);
+  if(!lis){try{rec&&rec.stop()}catch{}rec=null;return}
+  rec=new SR();rec.lang='fil-PH';rec.continuous=true;rec.interimResults=true;
+  rec.onstart=()=>{consumed=0;lastN=0};
+  rec.onresult=e=>hear([...e.results].map(r=>r[0].transcript).join(' '));
+  rec.onerror=e=>{$('#scMsg').textContent='Mic: '+e.error};
+  rec.onend=()=>{if(lis)try{rec.start()}catch{}};
+  try{rec.start()}catch{}
+}
+$('#scText').value=load('script')||'';parse($('#scText').value);render();
+$('#scBtn').onclick=e=>{const o=document.body.classList.toggle('script');e.target.textContent=o?'Pads':'Script'};
+$('#scEdit').onclick=e=>{const ed=$('#script').classList.toggle('ed');
+  if(ed){e.target.textContent='Save script';return}
+  e.target.textContent='Edit script';try{localStorage.setItem('sfx.script',$('#scText').value)}catch{}
+  parse($('#scText').value);consumed=lastN;render()};
+$('#scListen').onclick=()=>listen(!lis);
+$('#scAuto').onclick=e=>{auto=!auto;e.target.setAttribute('aria-pressed',auto)};
+$('#scGo').onclick=go;$('#scSkip').onclick=advance;
+$('#scBack').onclick=()=>{if(ci>0){ci--;cur=ci?cues[ci-1]+1:0;armed=false;consumed=lastN;render()}};
+
+/* ---------- phone support ---------- */
+$('#lvBtn').onclick=e=>{const on=document.body.classList.toggle('lvopen');e.target.setAttribute('aria-pressed',on)};
+let wl=null;
+async function keepAwake(){try{if(!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch{}}
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+addEventListener('pointerdown',()=>{if(ctx.state!=='running')ctx.resume();keepAwake()},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){keepAwake();ctx.resume()}});
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- boot ---------- */
+setXf(load('xf')??.8);setVol(load('vol')??1);setMode(load('layer')==='1');
+(async()=>{
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}
+  const recs=await store(s=>s.getAll(),'readonly')||[];
+  for(const r of recs){try{makePad(r,await ctx.decodeAudioData(await r.blob.arrayBuffer()))}catch{toast(`Couldn't reload "${r.name}"`)}}
+  relabel();
+})();
+</script>
+</body>
+</html>
