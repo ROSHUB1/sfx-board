@@ -48,23 +48,40 @@ footer{padding:6px 16px;color:var(--mute);font-size:12px;border-top:1px solid va
 html,body{overscroll-behavior:none}
 body{height:100dvh}
 .pad{-webkit-touch-callout:none;-webkit-user-select:none}
-#script{display:none;flex:1;min-height:0;overflow:auto;flex-direction:column;gap:10px;padding:12px 16px}
+#script{display:none;flex:1;min-height:0;overflow:hidden;flex-direction:column;gap:10px;padding:12px 16px}
 body.script main{display:none}
 body.script #script{display:flex}
 .sc-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--mute);font-size:13px}
-.sc-bar input{width:56px;font:inherit;padding:6px;border-radius:6px;border:1px solid var(--line);background:#0006;color:var(--ink)}
+.sc-bar input,.sc-bar select{font:inherit;padding:6px;border-radius:6px;border:1px solid var(--line);background:#0006;color:var(--ink)}
+.sc-bar input{width:44px}.sc-bar button{padding:6px 10px;font-size:13px}.sc-bar select{font-size:13px;max-width:88px}.sc-bar{gap:6px}
 .sc-bar button[aria-pressed=true]{background:#e8a33d;border-color:#e8a33d;color:#1a1306;font-weight:700}
-#scNow{font-size:20px;font-weight:700;line-height:1.25}
-#scNext{font-size:15px;color:#ffd58a}
-#scMsg{font-size:13px;color:var(--mute);min-height:1.3em}
-.sc-act{display:flex;gap:10px;margin-top:auto}
+#scStat{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;min-height:28px}
+#scDot{width:12px;height:12px;border-radius:50%;background:#555;flex:none}
+#scDot.wait{background:#e8a33d}#scDot.bad{background:var(--live)}
+#scDot.hear{background:#2fbf6b;animation:pulse .6s infinite alternate}
+#scAllow{padding:4px 10px;font-size:13px;background:#e8a33d;border-color:#e8a33d;color:#1a1306;font-weight:700}
+#scHeard{flex:1;min-width:0;text-align:right;font-weight:400;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#scHelp{font-size:13px;color:#ffb3ab;background:#ff4a3d22;border-radius:8px;padding:8px 10px}
+#scList{position:relative;flex:1;min-height:0;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:6px;background:#0003}
+.ln{padding:8px 10px;margin:3px 0;border-radius:8px;font-size:16px;line-height:1.35;cursor:pointer;opacity:.85}
+.ln b{font-size:11px;background:#fff2;padding:1px 6px;border-radius:5px;margin-right:6px}
+.ln.note{font-size:12px;color:var(--mute);padding:2px 10px}
+.ln.cue{font-size:13px;font-weight:700;color:#ffd58a;border:1px dashed #6b5a2a}
+.ln.done{opacity:.35}
+.ln.now{opacity:1;font-size:20px;font-weight:700;background:#e8a33d22;border-left:4px solid #e8a33d}
+.ln.now span{color:#9aa3b2}.ln.now span.said{color:#7dffb0}
+.ln.cue.next{opacity:1;border:2px solid #e8a33d;background:#e8a33d22}
+.ln.cue.armed{border-color:#2fbf6b;background:#2fbf6b33;animation:pulse .7s infinite alternate}
+.sc-empty{color:var(--mute);padding:12px}
+.sc-act{display:flex;gap:10px}
 .sc-act button{flex:1;padding:16px;font-size:18px}
 #scGo{flex:2;background:#2f7d4f;border-color:#2f7d4f;font-weight:700}
 #scGo.armed{background:#2fbf6b;color:#06210f;animation:pulse .7s infinite alternate}
 @keyframes pulse{to{box-shadow:0 0 0 6px #2fbf6b66}}
 #scText{display:none;flex:1;min-height:140px;resize:none;background:#0006;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;font-size:14px}
 #script.ed #scText{display:block}
-#script.ed #scNow,#script.ed #scNext,#script.ed #scMsg,#script.ed .sc-act{display:none}
+#script.ed #scStat,#script.ed #scHelp,#script.ed #scList,#script.ed .sc-act{display:none}
+.panic small{display:block;font-weight:400;font-size:12px;opacity:.8;margin-top:4px}
 #duck.on{background:#e8a33d;border-color:#e8a33d;color:#1a1306}
 #levels{display:contents}#lvBtn{display:none}
 .hint{display:none;color:var(--mute);font-size:13px}
@@ -97,18 +114,18 @@ body.edit main{grid-auto-rows:minmax(104px,auto)}
   .grp>b{min-width:3.6em}
   .panic{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
   .panic button{flex:1;padding:14px;font-size:16px;font-weight:700}
-  main{grid-template-columns:repeat(2,1fr);grid-auto-rows:100px;padding:12px 12px 96px}
+  main{grid-template-columns:repeat(2,1fr);grid-auto-rows:100px;padding:12px 12px 132px}
   .k{display:none}
   .hint{display:block}
   #edit{order:1;padding:9px 14px}
   .tools button{min-height:36px;font-size:14px}
   .dd{display:none}.tp{display:inline}
   footer{display:none}
-  #toast{bottom:92px}
+  #toast{bottom:128px}
   h1{display:none}
   #add,#edit,#lvBtn{display:block;flex:1;padding:11px 8px;font-size:15px}
-  #add{order:1}#edit{order:2}#lvBtn{order:3}#scBtn{order:3;flex:1;padding:11px 8px;font-size:15px}
-  #script{padding-bottom:96px}
+  #add{order:1}#edit{order:2}#lvBtn{order:3}.seg.tabs{order:0}
+  #script{padding-bottom:132px}
   .seg{order:4}
   #levels{display:none;order:5;flex:1 1 100%;flex-direction:column;gap:10px}
   body.lvopen #levels{display:flex}
@@ -121,8 +138,8 @@ body.edit main{grid-auto-rows:minmax(104px,auto)}
   body{flex-direction:row}
   header{box-sizing:border-box;flex:none;width:calc(190px + env(safe-area-inset-left,0px));height:100%;align-content:flex-start;overflow-y:auto;gap:8px;padding:8px 8px 8px max(8px,env(safe-area-inset-left));border-bottom:0;border-right:1px solid var(--line)}
   #add,#edit{flex:1 1 40%;padding:12px 4px;font-size:14px}
-  #scBtn{flex:1 1 100%;padding:12px 4px;font-size:14px}
-  #script{margin-right:calc(168px + env(safe-area-inset-right,0px));padding:10px}
+  .sc-act button{padding:10px;font-size:16px}
+  #script{margin-right:calc(168px + env(safe-area-inset-right,0px));padding:10px;gap:6px}
   #lvBtn,.hint{display:none}
   #levels{display:flex;flex:1 1 100%;gap:6px}
   .seg{width:100%}.seg button{padding:12px 4px;font-size:14px}
@@ -140,6 +157,7 @@ body.edit main{grid-auto-rows:minmax(104px,auto)}
 <body>
 <header>
   <h1>SFX Board</h1>
+  <div class="seg tabs" role="group" aria-label="Screen"><button id="tPads" aria-pressed="true">Pads</button><button id="tScript" aria-pressed="false">Script</button></div>
   <div class="seg" role="group" aria-label="Play mode">
     <button id="mXf" aria-pressed="true" title="New sound fades in while the old one fades out">Crossfade</button>
     <button id="mLy" aria-pressed="false" title="New sound plays on top of what's already playing">Layer</button>
@@ -152,14 +170,12 @@ body.edit main{grid-auto-rows:minmax(104px,auto)}
   <label class="grp">Under <input id="under" type="range" min="0" max="1" step="0.01" value="0.25"><b id="underv"></b></label>
   </div>
   <div class="panic">
-    <button id="duck" title="Down arrow">Fade under</button>
-    <button class="stop" id="fade" title="Space">Fade out all</button>
-    <button class="stop" id="cut" title="Esc">Cut all</button>
+    <button id="duck" title="Down arrow"><span id="duckT">Fade under</span><small id="duckS">music goes quiet</small></button>
+    <button class="stop" id="fade" title="Space">Fade out all<small>everything fades away</small></button>
+    <button class="stop" id="cut" title="Esc">Cut all<small>stop instantly</small></button>
   </div>
   <button id="add">Add files</button>
   <button id="edit" aria-pressed="false">Edit pads</button>
-  <button id="scBtn">Script</button>
-  <button id="sbtn">Script</button>
   <input id="file" type="file" accept="audio/*" multiple hidden>
 </header>
 <main id="grid">
@@ -168,13 +184,14 @@ body.edit main{grid-auto-rows:minmax(104px,auto)}
 <section id="script">
   <div class="sc-bar">
     <button id="scListen" aria-pressed="false">Listen</button>
-    <button id="scAuto" aria-pressed="false">Auto-fire</button>
-    <label>Music up <input id="scUp" type="number" min="0" max="30" value="4"> s</label>
+    <button id="scAuto" aria-pressed="false" title="Fires cues by itself when it is sure">Auto-fire</button>
+    <label title="Seconds the music stays up before it fades under">Up for <input id="scUp" type="number" min="0" max="30" value="4"> s</label>
+    <select id="scLang" aria-label="Speech language"><option value="fil-PH">Filipino</option><option value="en-PH">English (PH)</option></select>
     <button id="scEdit">Edit script</button>
   </div>
-  <div id="scNow"></div>
-  <div id="scNext"></div>
-  <div id="scMsg"></div>
+  <div id="scStat"><i id="scDot"></i><span id="scState">Mic off</span><button id="scAllow" hidden>Allow microphone</button><span id="scHeard"></span></div>
+  <div id="scHelp" hidden></div>
+  <div id="scList"></div>
   <div class="sc-act"><button id="scBack">Back</button><button id="scGo">GO</button><button id="scSkip">Skip</button></div>
   <textarea id="scText" placeholder="Paste the script here. Lines starting with - are cues, e.g.  - STRINGER THEN NEWS MUSIC UP THEN FADE UNDER"></textarea>
 </section>
@@ -250,7 +267,7 @@ function tick(){
     p.el.classList.toggle('fading',!!s&&!s.live);
     p.el.style.setProperty('--p',s?s.f:0)});
   const dk=[...voices].some(v=>v.ducked&&!v.out);
-  $('#duck').textContent=dk?'Bring up':'Fade under';$('#duck').classList.toggle('on',dk);
+  $('#duckT').textContent=dk?'Bring up':'Fade under';$('#duckS').textContent=dk?'music back to full':'music goes quiet';$('#duck').classList.toggle('on',dk);
   raf=voices.size?requestAnimationFrame(tick):0;
 }
 
@@ -343,30 +360,57 @@ function dice(a,b){if(a.length<2||b.length<2)return 0;const m=new Map();
   for(let i=0;i<a.length-1;i++){const k=a.slice(i,i+2);m.set(k,(m.get(k)||0)+1)}
   let h=0;for(let i=0;i<b.length-1;i++){const k=b.slice(i,i+2),c=m.get(k);if(c){h++;m.set(k,c-1)}}
   return 2*h/(a.length+b.length-2)}
-function score(h,t){if(h.length<2)return 0;const n=t.length,ts=t.join(' ');let b=0;
-  for(const m of [n-1,n,n+1])if(m>0&&m<=h.length)b=Math.max(b,dice(ts,h.slice(-m).join(' ')));return b}
-let items=[],cues=[],ci=0,cur=0,consumed=0,lastN=0,lock=0,lis=false,auto=false,armed=false,rec=null;
+function score(h,t,strict){if(h.length<2)return 0;const n=t.length,ts=t.join(' ');let b=0;
+  for(const m of (strict?[n,n+1]:[n-1,n,n+1]))if(m>0&&m<=h.length)b=Math.max(b,dice(ts,h.slice(-m).join(' ')));return b}
+let items=[],cues=[],ci=0,cur=0,consumed=0,lastN=0,lock=0,lis=false,auto=false,armed=false,rec=null,els=[];
 const anchor=i=>{for(let j=i-1;j>=0;j--)if(items[j].t==='say')return j;return -1};
+const sk=t=>!t.n||/^[\d ]+$/.test(t.n);
 function parse(txt){
   items=[];cues=[];
   for(const raw of txt.split(/\r?\n/)){
     const l=raw.trim();if(!l)continue;
     if(/^[-–—>]\s*\S/.test(l)){cues.push(items.length);items.push({t:'cue',text:l.replace(/^[-–—>]\s*/,'')});continue}
-    const lab=/^[A-ZÑ0-9 ]{1,24}\s*:/.test(l);
+    const m=l.match(/^([A-ZÑ0-9 ]{1,24})\s*:\s*/);
     const s=l.replace(/^[A-ZÑ0-9 ]{1,24}\s*:\s*/,'').replace(/[()"“”]/g,'');
-    const w=norm(s).split(' ').filter(Boolean);
-    if(w.length<2||(!lab&&w.length<=3&&l===l.toUpperCase()))continue;
-    items.push({t:'say',text:s,tail:w.slice(-4)});
+    const nw=norm(s).split(' ').filter(Boolean);
+    if(nw.length<2||(!m&&nw.length<=3&&l===l.toUpperCase())){items.push({t:'note',text:l});continue}
+    items.push({t:'say',spk:m?m[1].trim():'',text:s,toks:s.split(/\s+/).filter(Boolean).map(r=>({raw:r,n:norm(r)})),tail:nw.slice(-4)});
   }
-  ci=0;cur=0;armed=false;
+  ci=0;cur=0;armed=false;build();
+}
+function build(){
+  const box=$('#scList');box.textContent='';els=[];
+  if(!items.length){box.innerHTML='<p class="sc-empty">No script yet. Tap Edit script and paste it.</p>';return}
+  items.forEach((it,i)=>{
+    const d=document.createElement('div');d.className='ln '+it.t;
+    if(it.t==='say'){
+      if(it.spk){const b=document.createElement('b');b.textContent=it.spk;d.append(b)}
+      it.toks.forEach(k=>{const w=document.createElement('span');w.textContent=k.raw+' ';k.el=w;d.append(w)});
+    }else d.textContent=(it.t==='cue'?'▶ ':'')+it.text;
+    d.onclick=()=>jump(i);box.append(d);els.push(d);
+  });
+}
+function mark(h){
+  const it=items[items.findIndex((x,i)=>i>=cur&&x.t==='say')];if(!it)return;
+  const ts=it.toks;let p=0;const skip=()=>{while(ts[p]&&sk(ts[p]))p++};skip();
+  for(const hw of h)for(let k=0;k<3;k++){const t=ts[p+k];if(!t)break;
+    if(!sk(t)&&(hw===t.n||dice(hw,t.n)>=.6)){p+=k+1;skip();break}}
+  ts.forEach((t,i)=>t.el.classList.toggle('said',i<p));
 }
 function render(){
-  if(!items.length){$('#scNow').textContent='No script yet. Tap Edit script and paste it.';$('#scNext').textContent='';return}
-  const end=ci>=cues.length,nx=items.slice(cur).find(i=>i.t==='say');
-  $('#scNow').textContent=end?'End of script, no more cues.':(nx?nx.text:'');
-  const a=end?-1:anchor(cues[ci]);
-  $('#scNext').textContent=end?'':`Next cue (${ci+1}/${cues.length}): ${items[cues[ci]].text}`+(a>=0?` after “${items[a].tail.join(' ')}”`:'');
-  $('#scGo').classList.toggle('armed',armed);
+  if(!els.length)return;
+  const end=ci>=cues.length,cueI=end?-1:cues[ci],ni=items.findIndex((x,i)=>i>=cur&&x.t==='say');
+  items.forEach((it,i)=>{const d=els[i];
+    d.classList.toggle('done',it.t==='cue'?cues.indexOf(i)<ci:i<cur);
+    d.classList.toggle('now',i===ni);d.classList.toggle('next',i===cueI);d.classList.toggle('armed',i===cueI&&armed)});
+  mark([]);$('#scGo').classList.toggle('armed',armed);
+  const el=els[ni>=0?ni:els.length-1],b=$('#scList');
+  if(el&&b.offsetParent)b.scrollTo({top:el.offsetTop-b.clientHeight*.3,behavior:'smooth'});
+}
+function jump(i){
+  if(items[i].t==='cue'){ci=cues.indexOf(i);cur=ci?cues[ci-1]+1:0}
+  else{cur=i;ci=cues.findIndex(c=>c>i);if(ci<0)ci=cues.length}
+  armed=false;consumed=lastN;render();
 }
 function runCue(text){
   const T=text.toLowerCase(),miss=[];
@@ -385,35 +429,59 @@ function advance(){if(ci>=cues.length)return;cur=cues[ci]+1;ci++;armed=false;con
 function go(){if(ci>=cues.length)return;runCue(items[cues[ci]].text);advance()}
 function hear(full){
   const w=norm(full).split(' ').filter(Boolean);lastN=w.length;
-  const h=w.slice(consumed);$('#scMsg').textContent='Heard: '+h.slice(-8).join(' ');
+  const h=w.slice(consumed);$('#scHeard').textContent=h.length?'Heard: '+h.slice(-8).join(' '):'';
+  mark(h);
   if(ci>=cues.length||Date.now()<lock)return;
   const ai=anchor(cues[ci]);
   for(let j=cur;j<=ai;j++){const it=items[j];if(it.t!=='say')continue;
     const s=score(h,it.tail);if(s<.6)continue;
     if(j<ai){cur=j+1;consumed=lastN;render();return}
-    if(auto&&s>=.72){lock=Date.now()+1500;go();return}
-    if(!armed){armed=true;render();if(navigator.vibrate)navigator.vibrate(80)}
+    if(auto&&score(h,it.tail,true)>=.72){lock=Date.now()+1500;go();return}
+    if(!armed){armed=true;render();mark(h);if(navigator.vibrate)navigator.vibrate(80)}
     return}
 }
-function listen(onOff){
+/* ---- microphone ---- */
+function stat(k,t){$('#scDot').className=k;$('#scState').textContent=t}
+function help(t){const e=$('#scHelp');e.hidden=!t;e.textContent=t||''}
+async function askMic(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return true;
+  try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());
+    $('#scAllow').hidden=true;help('');return true}
+  catch(e){$('#scAllow').hidden=false;
+    if(e.name==='NotFoundError'){stat('bad','No microphone found');help('This phone reports no microphone.')}
+    else{stat('bad','Microphone blocked');help('Allow the microphone: tap the lock icon by the address bar, or Android Settings > Apps > this app or Chrome > Permissions > Microphone > Allow. Then tap Allow microphone.')}
+    return false}
+}
+async function listen(onOff){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(onOff&&!SR){$('#scMsg').textContent='Speech listening is not supported in this browser. Use GO and Skip.';return}
-  lis=onOff;$('#scListen').setAttribute('aria-pressed',lis);
-  if(!lis){try{rec&&rec.stop()}catch{}rec=null;return}
-  rec=new SR();rec.lang='fil-PH';rec.continuous=true;rec.interimResults=true;
-  rec.onstart=()=>{consumed=0;lastN=0};
-  rec.onresult=e=>hear([...e.results].map(r=>r[0].transcript).join(' '));
-  rec.onerror=e=>{$('#scMsg').textContent='Mic: '+e.error};
+  const off=(k,t)=>{lis=false;$('#scListen').setAttribute('aria-pressed',false);try{rec&&rec.stop()}catch{}rec=null;stat(k,t)};
+  if(!onOff){off('off','Mic off');return}
+  if(!SR){stat('bad','Listening not supported here');help('This browser cannot listen. Use GO and Skip, or open the app in Chrome.');return}
+  if(!(await askMic()))return;
+  lis=true;$('#scListen').setAttribute('aria-pressed',true);
+  rec=new SR();rec.lang=$('#scLang').value;rec.continuous=true;rec.interimResults=true;
+  rec.onstart=()=>{consumed=0;lastN=0;stat('wait','Listening, waiting for speech')};
+  rec.onsoundstart=()=>stat('hear','Hearing sound');
+  rec.onspeechstart=()=>stat('hear','Hearing speech');
+  rec.onspeechend=()=>stat('wait','Listening, waiting for speech');
+  rec.onresult=e=>{stat('hear','Hearing speech');hear([...e.results].map(r=>r[0].transcript).join(' '))};
+  rec.onerror=e=>{const m={'not-allowed':'Microphone blocked','service-not-allowed':'Speech service not allowed','network':'No internet, speech needs it','audio-capture':'Microphone busy or missing','language-not-supported':'Language not supported'}[e.error];
+    if(m){off('bad',m);help(e.error==='network'?'Speech recognition needs internet. GO and Skip still work offline.':e.error==='not-allowed'?'Microphone is blocked. Allow it in the browser or app permissions, then tap Allow microphone.':'')}};
   rec.onend=()=>{if(lis)try{rec.start()}catch{}};
   try{rec.start()}catch{}
 }
-$('#scText').value=load('script')||'';parse($('#scText').value);render();
-$('#scBtn').onclick=e=>{const o=document.body.classList.toggle('script');e.target.textContent=o?'Pads':'Script'};
+$('#scText').value=load('script')||'';
+$('#scLang').value=load('lang')||'fil-PH';
+$('#scLang').onchange=()=>{try{localStorage.setItem('sfx.lang',$('#scLang').value)}catch{}if(lis){listen(false);listen(true)}};
+parse($('#scText').value);render();
+const tab=sc=>{document.body.classList.toggle('script',sc);$('#tPads').setAttribute('aria-pressed',!sc);$('#tScript').setAttribute('aria-pressed',sc);if(sc)render()};
+$('#tPads').onclick=()=>tab(false);$('#tScript').onclick=()=>tab(true);
 $('#scEdit').onclick=e=>{const ed=$('#script').classList.toggle('ed');
   if(ed){e.target.textContent='Save script';return}
   e.target.textContent='Edit script';try{localStorage.setItem('sfx.script',$('#scText').value)}catch{}
   parse($('#scText').value);consumed=lastN;render()};
 $('#scListen').onclick=()=>listen(!lis);
+$('#scAllow').onclick=async()=>{if(await askMic())stat('off','Microphone allowed. Tap Listen.')};
 $('#scAuto').onclick=e=>{auto=!auto;e.target.setAttribute('aria-pressed',auto)};
 $('#scGo').onclick=go;$('#scSkip').onclick=advance;
 $('#scBack').onclick=()=>{if(ci>0){ci--;cur=ci?cues[ci-1]+1:0;armed=false;consumed=lastN;render()}};
