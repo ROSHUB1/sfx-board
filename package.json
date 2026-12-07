@@ -1,0 +1,14 @@
+{
+  "name": "sfx-board",
+  "version": "1.5.0",
+  "private": true,
+  "description": "SFX Board - live sound effects pads with trim/fade editor",
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor-community/speech-recognition": "^6.0.1",
+    "@capacitor/filesystem": "^6.0.1",
+    "@capacitor/share": "^6.0.2"
+  }
+}
